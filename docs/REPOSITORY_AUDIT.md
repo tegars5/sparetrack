@@ -1,5 +1,8 @@
 # Repository Audit — SpareTrack
 
+> [!NOTE]
+> **Superseded (2027-01-01):** This earlier audit was based only on the public GitHub repository before local workspace changes were synced. See `docs/PROJECT_AUDIT_REPORT.md` for the current, full repository and backend audit. The original content below is preserved for historical reference.
+
 **Audit basis:** public GitHub repository `tegars5/sparetrack` on `main`, plus the uploaded `CLAUDE.md` and `PRD.md`.
 **Audit limitation:** this is a read-only review of publicly visible files. It does not inspect the user's unpushed local working tree, private settings, Supabase project, secrets, or runtime behavior.
 
