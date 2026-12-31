@@ -1,17 +1,63 @@
-# sparetrack
+# SpareTrack
 
-A new Flutter project.
+SpareTrack adalah aplikasi Android untuk membantu pemilik bengkel mencatat pendapatan dan pengeluaran, memantau ringkasan keuangan, serta membuat laporan berdasarkan periode.
 
-## Getting Started
+> **Status:** Tahap fondasi / pengembangan awal. Status fitur harus diperbarui berdasarkan implementasi dan hasil verifikasi aktual.
 
-This project is a starting point for a Flutter application.
+## Ruang lingkup MVP
 
-A few resources to get you started if this is your first Flutter project:
+- Registrasi, verifikasi email, login, reset password, dan profil bengkel.
+- Manajemen kategori pendapatan dan pengeluaran.
+- Pencatatan, pencarian, filter, edit, dan soft delete transaksi.
+- Lampiran foto nota.
+- Dashboard pendapatan, pengeluaran, dan laba kas sederhana.
+- Laporan PDF dan CSV.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Fitur di luar MVP tercantum dalam `PRD.md` dan tidak boleh dikerjakan tanpa persetujuan serta perubahan PRD.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Teknologi
+
+| Area | Teknologi |
+|---|---|
+| Mobile | Flutter |
+| Backend services | Supabase |
+| Authentication | Supabase Auth |
+| Database | PostgreSQL |
+| File storage | Supabase Storage |
+
+Pilihan state management, routing, dependency injection, dan beberapa keputusan teknis lain masih menunggu persetujuan. Lihat `docs/DECISIONS.md`.
+
+## Prasyarat
+
+- Flutter SDK yang memenuhi constraint pada `pubspec.yaml`.
+- Android SDK dan perangkat/emulator Android.
+- Akun/proyek Supabase untuk pengembangan fitur backend.
+
+Periksa versi SDK aktual dengan `flutter --version` dan `dart --version`.
+
+## Menjalankan project
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
+
+Perintah di atas adalah pemeriksaan/eksekusi dasar Flutter. Integrasi Supabase belum boleh diasumsikan sudah dikonfigurasi; ikuti dokumentasi setup setelah konfigurasi disetujui dan tersedia.
+
+## Struktur dokumentasi
+
+- `PRD.md` — kebutuhan produk dan acuan skema database.
+- `CLAUDE.md` — instruksi utama untuk Claude Code.
+- `.claude/rules/` — aturan engineering modular.
+- `docs/ARCHITECTURE.md` — arsitektur dan status keputusan.
+- `docs/DATABASE.md` — model data dan prinsip migrasi.
+- `docs/SECURITY.md` — persyaratan keamanan.
+- `docs/TESTING.md` — strategi QA.
+- `docs/DECISIONS.md` — keputusan yang disetujui dan Open Decisions.
+- `docs/IMPLEMENTATION_STATUS.md` — status berdasarkan bukti.
+
+## Kontribusi dan perubahan
+
+Perubahan produk harus sesuai PRD. Perubahan arsitektur atau keamanan yang berdampak besar memerlukan persetujuan pemilik project. Jangan commit file rahasia atau kredensial.
