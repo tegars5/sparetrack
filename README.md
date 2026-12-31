@@ -37,14 +37,17 @@ Periksa versi SDK aktual dengan `flutter --version` dan `dart --version`.
 
 ## Menjalankan project
 
+1. Salin `config/dev.example.json` menjadi `config/dev.json` (file ini diabaikan Git) lalu isi `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` milik project dev.
+2. Jalankan perintah dasar:
+
 ```bash
 flutter pub get
 flutter analyze
 flutter test
-flutter run
+flutter run --dart-define-from-file=config/dev.json
 ```
 
-Perintah di atas adalah pemeriksaan/eksekusi dasar Flutter. Integrasi Supabase belum boleh diasumsikan sudah dikonfigurasi; ikuti dokumentasi setup setelah konfigurasi disetujui dan tersedia.
+Jangan pernah menaruh `service_role` key atau secret key lain di aplikasi klien.
 
 ## Struktur dokumentasi
 

@@ -7,25 +7,24 @@
 
 | Item | Observed status | Evidence |
 |---|---|---|
-| Git repository | Connected to `tegars5/sparetrack` (`main`) | Commit `769ce1b` (T-001), `995c3c4` (T-002), `ebfa75b` (T-003) |
+| Git repository | Connected to `tegars5/sparetrack` (`main`) | Commits `769ce1b` (T-001), `995c3c4` (T-002), `ebfa75b` (T-003), `4308fca` (T-004), `2ad8e75` (GEMINI.md) |
 | Flutter project skeleton | Present (Flutter 3.47.4 / Dart 3.13.3) | `flutter --version`, `.metadata` |
-| Feature folder structure | Empty `.gitkeep` scaffolding under `lib/core/` and `lib/features/` | `docs/PROJECT_AUDIT_REPORT.md` §2.2 |
-| `lib/main.dart` | Flutter counter starter (`MyApp`, `MyHomePage`) | `lib/main.dart` |
-| `test/widget_test.dart` | Counter smoke test (1/1 passed) | `flutter test --no-pub` |
-| `pubspec.yaml` | Approved dependencies declared & locked (`supabase_flutter`, `flutter_riverpod`, `go_router`, `fl_chart`, `intl`, `image_picker`, `file_picker`, `csv`, `pdf`, `printing`) | `pubspec.yaml`, `pubspec.lock`, `docs/DECISIONS.md` (D-009) |
-| Project README | Project-specific SpareTrack README | `README.md` |
-| Supabase integration in app | Not started (no `Supabase.initialize` or imports in `lib/`) | `lib/main.dart` |
+| `lib/main.dart` & `lib/app.dart` | SpareTrack bootstrap (`Supabase.initialize`, `ProviderScope`, `AppConfig`, locale `id_ID`, light theme) | `lib/main.dart`, `lib/app.dart` |
+| Core foundation (`lib/core/`) | Config, theme, error mapper/logger, Rupiah/date/period formatters, shared async widgets, GoRouter + auth guard + 4-tab `MainShell` | `dart format` (exit 0), `flutter analyze --no-pub` (No issues found), `flutter test --no-pub` (+46 passed) |
+| `pubspec.yaml` | Approved dependencies + `flutter_localizations` SDK, SpareTrack description | `pubspec.yaml`, `pubspec.lock`, `docs/DECISIONS.md` (D-009, D-015) |
+| Android manifest (`main`) | `INTERNET` permission added | `android/app/src/main/AndroidManifest.xml` |
+| Project README | Project-specific SpareTrack README with `--dart-define-from-file` instructions | `README.md`, `config/dev.example.json` |
 | Supabase dev backend | Empty project (`ACTIVE_HEALTHY`, 0 tables, 0 migrations, 0 buckets) | Read-only MCP `list_tables`, `list_migrations` |
-| Database migrations | Not started (`supabase/` not present) | `docs/PROJECT_AUDIT_REPORT.md` §2.2 |
-| RLS tests | Not started | — |
-| Product MVP features | Not started | `lib/main.dart` |
+| Database migrations | Not started (`supabase/` not present) | Phase 2 pending |
+| RLS tests | Not started | Phase 2 pending |
+| Product MVP features | Placeholder screens registered on PRD §5 routes; feature logic not started | `lib/features/*/presentation/screens/*_placeholder_screen*.dart` |
 
 ## Product milestones
 
 | Milestone | Status | Evidence required to mark complete |
 |---|---|---|
-| 0. Governance & project skeleton | **Verified** | Git active (`769ce1b`), blocking decisions approved (`995c3c4`), `.gitignore` hardened (`ebfa75b`), status synced |
-| 1. App foundation | Not started | Approved architecture, theme, routing, config, error model, formatters, passing core tests |
+| 0. Governance & project skeleton | **Verified** | Git active & pushed (`2ad8e75`), blocking decisions approved (`995c3c4`), `.gitignore` hardened (`ebfa75b`), status synced (`4308fca`) |
+| 1. App foundation (`T-101`–`T-110`) | **Implemented (automated checks passed; manual emulator run not yet run)** | `dart format` exit 0, `flutter analyze` No issues found, `flutter test` +46/46 passed. Manual `flutter run` / `flutter build apk --release` not run in this environment |
 | 2. Database and RLS | Not started | Migration applied in dev environment and 2-user RLS/security tests pass |
 | 3. Auth and workshop profile | Not started | Auth integration/acceptance tests |
 | 4. Categories | Not started | CRUD/activation tests |
