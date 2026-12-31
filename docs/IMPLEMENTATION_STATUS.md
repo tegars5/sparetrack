@@ -14,9 +14,9 @@
 | `pubspec.yaml` | Approved dependencies + `flutter_localizations` SDK, SpareTrack description | `pubspec.yaml`, `pubspec.lock`, `docs/DECISIONS.md` (D-009, D-015) |
 | Android manifest (`main`) | `INTERNET` permission added | `android/app/src/main/AndroidManifest.xml` |
 | Project README | Project-specific SpareTrack README with `--dart-define-from-file` instructions | `README.md`, `config/dev.example.json` |
-| Supabase dev backend | Empty project (`ACTIVE_HEALTHY`, 0 tables, 0 migrations, 0 buckets) | Read-only MCP `list_tables`, `list_migrations` |
-| Database migrations | Not started (`supabase/` not present) | Phase 2 pending |
-| RLS tests | Not started | Phase 2 pending |
+| Supabase dev backend | Schema applied (`ACTIVE_HEALTHY`, 3 RLS tables, 6 functions, 4 triggers, private `receipts` bucket, 0 Security Advisor lints) | `T-203` (`docs/T203_MIGRATION_EXECUTION_REPORT.md`) |
+| Database migrations | 2 SQL migrations in `supabase/migrations/`, both applied to dev (`20261231191635`, `20261231191804`) | `list_migrations`, `docs/DATABASE.md` |
+| RLS tests | Not started (`T-205` pending) | — |
 | Product MVP features | Placeholder screens registered on PRD §5 routes; feature logic not started | `lib/features/*/presentation/screens/*_placeholder_screen*.dart` |
 
 ## Product milestones
@@ -24,8 +24,8 @@
 | Milestone | Status | Evidence required to mark complete |
 |---|---|---|
 | 0. Governance & project skeleton | **Verified** | Git active & pushed (`2ad8e75`), blocking decisions approved (`995c3c4`), `.gitignore` hardened (`ebfa75b`), status synced (`4308fca`) |
-| 1. App foundation (`T-101`–`T-110`) | **Implemented (automated checks passed; manual emulator run not yet run)** | `dart format` exit 0, `flutter analyze` No issues found, `flutter test` +46/46 passed. Manual `flutter run` / `flutter build apk --release` not run in this environment |
-| 2. Database and RLS | Not started | Migration applied in dev environment and 2-user RLS/security tests pass |
+| 1. App foundation (`T-101`–`T-110`) | **Implemented (automated checks passed; manual emulator run not yet run)** | `dart format` exit 0, `flutter analyze` No issues found, `flutter test` +46/46 passed (`a4cbf9f`, pushed). Manual `flutter run` / `flutter build apk --release` not run in this environment |
+| 2. Database and RLS | **In progress (`T-202` & `T-203` done; `T-204`–`T-206` pending)** | Migrations applied & catalog-verified in dev (`docs/T203_MIGRATION_EXECUTION_REPORT.md`); Auth Dashboard setup (`T-204`) and 2-user RLS tests (`T-205`) still pending |
 | 3. Auth and workshop profile | Not started | Auth integration/acceptance tests |
 | 4. Categories | Not started | CRUD/activation tests |
 | 5. Transactions and receipts | Not started | Business, integration, upload/retry tests |
