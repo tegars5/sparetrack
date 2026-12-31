@@ -35,7 +35,8 @@ The SQL schema embedded in `PRD.md` is the current product baseline and must be 
 
 ## Required database verification
 
-- Auth user creation creates exactly one workshop and the default categories.
+- Unverified auth user (`email_confirmed_at IS NULL`) does NOT get a workshop or default categories (D-018 / AP-08).
+- Email verification (`email_confirmed_at` set to non-null, or pre-confirmed insert) creates exactly one workshop and 9 default categories idempotently (re-updating `email_confirmed_at` creates no duplicates).
 - A user cannot select, insert, or update another workshop's rows.
 - A transaction cannot reference another workshop's category.
 - A transaction cannot mismatch category type.

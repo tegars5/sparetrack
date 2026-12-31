@@ -314,7 +314,7 @@ flowchart LR
 - **File (baru):** `supabase/tests/rls_test.sql` (pgTAP **atau** skrip SQL yang berjalan di dalam transaksi yang di-rollback, dengan `set local role authenticated` + `set local request.jwt.claims`), `supabase/tests/README.md`.
 - **Dependency:** T-203.
 - **Acceptance criteria (setiap butir = 1 test case):**
-  1. Insert `auth.users` → tepat 1 workshop + 9 kategori bawaan dengan nama sesuai PRD:76-77.
+  1. User belum terverifikasi (`email_confirmed_at IS NULL`) **tidak** mendapat workshop/kategori; saat `email_confirmed_at` diisi (atau insert terverifikasi), tepat 1 workshop + 9 kategori bawaan dibuat sesuai PRD:76-77, dan update ulang `email_confirmed_at` bersifat idempoten (tidak menduplikasi workshop/kategori, D-018).
   2. User A tidak bisa SELECT/UPDATE workshop, kategori, atau transaksi milik B.
   3. User A tidak bisa INSERT transaksi dengan `category_id` milik B (FK gabungan).
   4. Transaksi `income` dengan kategori `expense` ditolak.
@@ -645,7 +645,7 @@ Tes Fase 8 umumnya manual atau berbasis perangkat. Risiko utama: kehilangan keys
 | AP-05 | Project `sparetrack` = environment dev | **Disetujui (D-012, 2027-01-01)** | — |
 | AP-06 | Mekanisme config `--dart-define-from-file` | **Disetujui (D-013, 2027-01-01)** | — |
 | AP-07 | Migrasi di `supabase/migrations/` | **Disetujui (D-014, 2027-01-01)** | — |
-| AP-08 | Trigger signup sebelum verifikasi (S-1) | Terima untuk MVP | T-203 |
+| AP-08 | Trigger signup sebelum verifikasi (S-1) | **Disetujui (D-018, 2027-01-01)**: Pilihan A (Opsi 2) — workshop & 9 kategori hanya dibuat saat `email_confirmed_at IS NOT NULL` (idempoten, migrasi terpisah `T-AP08-03`) | — |
 | AP-09 | Kategori aktif dan tanggal hanya divalidasi di app (S-2) | Ikuti PRD (app-only) | T-502 |
 | AP-10 | Folder platform non-Android | Biarkan | — |
 | AP-11 | Klarifikasi PRD-Q01 – Q12 | Jawab sebelum fase terkait | T-304, T-306, T-502, T-603, T-604 |

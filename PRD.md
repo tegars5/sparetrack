@@ -2,7 +2,7 @@
 
 Aplikasi pencatatan pendapatan dan pengeluaran bengkel.
 
-- **Versi dokumen:** 1.1 (1 Januari 2027)
+- **Versi dokumen:** 1.2 (1 Januari 2027)
 - **Fungsi dokumen:** menentukan APA yang dibangun. Cara membangunnya ada di `CLAUDE.md` dan `.claude/rules/`.
 - Fitur yang tidak tertulis di sini berarti **tidak dibangun** sampai PRD ini diubah atas persetujuan pemilik project.
 
@@ -255,7 +255,7 @@ create trigger categories_updated_at before update on public.categories
 create trigger transactions_updated_at before update on public.transactions
   for each row execute function private.set_updated_at();
 
--- ===== Bengkel dan kategori bawaan saat daftar =====
+-- ===== Bengkel dan kategori bawaan setelah verifikasi email =====
 create function private.handle_new_user()
 returns trigger
 language plpgsql security definer set search_path = ''
@@ -263,6 +263,10 @@ as $$
 declare
   new_workshop_id uuid;
 begin
+  if new.email_confirmed_at is null then
+    return new;
+  end if;
+
   insert into public.workshops (owner_id, name)
   values (
     new.id,
@@ -271,7 +275,12 @@ begin
       'Bengkel Saya'
     )
   )
+  on conflict (owner_id) do nothing
   returning id into new_workshop_id;
+
+  if new_workshop_id is null then
+    return new;
+  end if;
 
   insert into public.categories (workshop_id, type, name) values
     (new_workshop_id, 'income', 'Jasa Servis'),
@@ -286,9 +295,12 @@ begin
   return new;
 end
 $$;
-revoke all on function private.handle_new_user() from public;
-create trigger on_auth_user_created after insert on auth.users
-  for each row execute function private.handle_new_user();
+revoke all on function private.handle_new_user() from public, anon, authenticated;
+create trigger on_auth_user_created
+  after insert or update of email_confirmed_at on auth.users
+  for each row
+  when (new.email_confirmed_at is not null)
+  execute function private.handle_new_user();
 
 -- ===== Hak akses: tutup semua, lalu buka yang perlu =====
 revoke all on public.workshops, public.categories, public.transactions

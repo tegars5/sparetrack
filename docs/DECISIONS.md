@@ -23,6 +23,7 @@ This file separates approved decisions from proposals and unresolved questions. 
 | D-015 | Add Flutter SDK `flutter_localizations` for Indonesian Material widgets (AP-13) | Owner approval | 2027-01-01 |
 | D-016 | No code generation (`build_runner`, `riverpod_generator`, `freezed`) in MVP (AP-19) | Owner approval | 2027-01-01 |
 | D-017 | Local debug logger only in MVP; no third-party crash reporting provider yet (resolves OQ-07) | Owner approval | 2027-01-01 |
+| D-018 | Defer workshop and 9 default categories creation until email is verified (`email_confirmed_at IS NOT NULL`) via idempotent `AFTER INSERT OR UPDATE OF email_confirmed_at` trigger on `auth.users` (AP-08 Option 2 / Pilihan A, resolves PRD-Q02) | Owner approval (`docs/AP08_SIGNUP_TRIGGER_REVIEW.md`) | 2027-01-01 |
 
 ## Open Decisions — owner approval required
 
