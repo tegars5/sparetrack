@@ -2,8 +2,8 @@
 
 Aplikasi pencatatan pendapatan dan pengeluaran bengkel.
 
-- **Versi dokumen:** 1.0 (30 Desember 2026)
-- **Fungsi dokumen:** menentukan APA yang dibangun. Cara membangunnya ada di `Rules.md`.
+- **Versi dokumen:** 1.1 (1 Januari 2027)
+- **Fungsi dokumen:** menentukan APA yang dibangun. Cara membangunnya ada di `CLAUDE.md` dan `.claude/rules/`.
 - Fitur yang tidak tertulis di sini berarti **tidak dibangun** sampai PRD ini diubah atas persetujuan pemilik project.
 
 ## 1. Latar belakang dan tujuan

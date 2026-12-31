@@ -6,44 +6,41 @@ SpareTrack is an Android-first Flutter application for one owner account per wor
 
 ## 2. Confirmed technology
 
-| Layer | Confirmed by product baseline |
+| Layer | Confirmed by product baseline / `docs/DECISIONS.md` |
 |---|---|
 | Client | Flutter / Dart |
-| Authentication | Supabase Auth |
+| State management & DI | `flutter_riverpod` (D-009, no code-gen per D-016) |
+| Routing | `go_router` (D-009) |
+| Authentication | Supabase Auth via `supabase_flutter` (D-003, D-009) |
 | Data | PostgreSQL on Supabase |
 | Object storage | Supabase Storage |
 | Authorization | PostgreSQL Row Level Security |
+| Logging | Local debug logger only in MVP (D-017) |
+| Configuration | `--dart-define-from-file` (D-013) |
 
 ## 3. Decisions not yet approved
 
 The following must not be treated as selected until recorded in `DECISIONS.md`:
-- State management package/pattern.
-- Router package/pattern.
-- Dependency injection approach.
-- Repository/use-case layering depth.
-- Logging and crash reporting provider.
-- CI/CD provider and required workflows.
-- Minimum supported Android version.
+- CI/CD provider and required workflows (`OQ-06`).
+- Minimum supported Android version (`OQ-05`).
+- Integration test environment strategy (`OQ-09`).
+- Release/distribution target (`OQ-10`) and custom SMTP provider (`OQ-11`).
 
-## 4. Proposed logical boundaries
+## 4. Approved logical boundaries (D-011)
 
-These are conceptual boundaries, not a claim that folders/classes already exist:
+Feature-first layering (skipping `usecases` layer in MVP to avoid premature abstraction):
 
-- **Presentation:** screens, widgets, form state, navigation.
-- **Application:** feature workflows and orchestration.
-- **Domain:** business concepts and rules where useful.
-- **Data:** repositories, Supabase queries, DTO/model mapping, file storage.
-- **Shared/Core:** formatting, validation primitives, error mapping, configuration.
+- **Presentation:** screens, widgets, form state, Riverpod providers/controllers, navigation.
+- **Domain:** immutable entities and abstract repository contracts (for hand-written fakes in tests).
+- **Data:** remote datasources (Supabase queries/RPCs/storage), models/DTOs, repository implementations.
+- **Shared/Core:** configuration, theme, router, error mapping, formatters, validators, shared async widgets.
 
 Feature areas follow the PRD:
-- `auth`
-- `profile`
+- `auth` (includes workshop profile, `AUTH-6`)
 - `categories`
 - `transactions`
-- `dashboard`
+- `dashboard` (presentation layer reusing report & transaction repositories)
 - `reports`
-
-The exact directory structure must be agreed before a broad refactor.
 
 ## 5. Data flow principles
 

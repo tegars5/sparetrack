@@ -1,6 +1,6 @@
 # SpareTrack — Implementation Plan
 
-- **Versi rencana:** 0.1 (DRAFT, menunggu approval)
+- **Versi rencana:** 0.2 (diperbarui berdasarkan `docs/IMPLEMENTATION_PLAN_REVIEW.md` dan keputusan 2027-01-01)
 - **Tanggal:** 2027-01-01
 - **Sumber kebutuhan:** `PRD.md` v1.0 (baseline), `CLAUDE.md`, `.claude/rules/*`, `docs/*`, dan temuan `docs/PROJECT_AUDIT_REPORT.md`
 - **Status:** rencana saja. **Belum ada task yang dikerjakan.**
@@ -140,7 +140,7 @@ flowchart LR
 - **Tujuan:** membaca URL Supabase + publishable key tanpa hardcode dan tanpa dependency baru.
 - **Requirement:** PRD:424 (hanya publishable key), `docs/SECURITY.md:26-28`. ⟨usulan: AP-06 `--dart-define-from-file`⟩
 - **File:** `lib/core/constants/app_config.dart` (baru, membaca `String.fromEnvironment('SUPABASE_URL')` dan `SUPABASE_PUBLISHABLE_KEY`), `config/dev.example.json` (baru, berisi placeholder), `README.md` (bagian "Menjalankan project").
-- **Dependency:** T-003.
+- **Dependency:** T-002, T-003, D-013 (`AP-06` disetujui).
 - **Acceptance criteria:**
   - Jika variabel kosong, aplikasi menampilkan layar error konfigurasi yang jelas (debug) dan **tidak crash diam-diam**.
   - Tidak ada URL atau key asli di file yang di-track Git.
@@ -153,8 +153,8 @@ flowchart LR
 ### T-102 — Bootstrap aplikasi (Supabase + ProviderScope)
 - **Tujuan:** mengganti demo counter dengan entry point SpareTrack.
 - **Requirement:** PRD Tahap 1. AUTH-3 (sesi tetap tersimpan, ditangani penyimpanan bawaan `supabase_flutter`, PRD:427).
-- **File:** `lib/main.dart` (tulis ulang), `lib/app.dart` (baru, `SpareTrackApp` dengan `MaterialApp.router`), `lib/core/services/supabase_providers.dart` (baru: provider `supabaseClientProvider`, `authStateProvider`, `currentUserIdProvider`).
-- **Dependency:** T-101. AP-02 disetujui (Riverpod, go_router, supabase_flutter).
+- **File:** `lib/main.dart` (tulis ulang), `lib/app.dart` (baru, `SpareTrackApp` dengan `MaterialApp.router`), `lib/core/services/supabase_providers.dart` (baru: provider `supabaseClientProvider`, `authStateProvider`, `currentUserIdProvider`), hapus `test/widget_test.dart` dan ganti dengan `test/app_test.dart` (fix V-01 agar gate `flutter analyze`/`flutter test` langsung lolos di T-102).
+- **Dependency:** T-101, D-009 (`AP-02` disetujui).
 - **Acceptance criteria:** `Supabase.initialize` dipanggil sekali sebelum `runApp`. `ProviderScope` membungkus aplikasi. Judul aplikasi "SpareTrack". Tidak ada sisa kode counter.
 - **Tes (widget):** `test/app_test.dart` menggantikan `widget_test.dart`: aplikasi ter-render dengan override provider (tanpa jaringan).
 - **Risiko / mitigasi:** tes widget memanggil Supabase sungguhan → semua akses Supabase lewat provider yang di-override di tes.
@@ -223,7 +223,7 @@ flowchart LR
 ### T-108 — Router, guard autentikasi, dan shell navigasi
 - **Tujuan:** semua rute PRD §5 terdaftar (dengan placeholder) dan guard aktif.
 - **Requirement:** PRD:140-151 (rute dan navigasi bawah), PRD:62 (belum login → hanya halaman auth).
-- **File (baru):** `lib/core/router/app_router.dart` (`GoRouter` + `redirect` berdasarkan `authStateProvider`, `refreshListenable`), `lib/core/router/routes.dart` (konstanta path), `lib/core/widgets/main_shell.dart` (`StatefulShellRoute` 4 tab: Dashboard, Transaksi, Laporan, Profil), placeholder screen per rute di `features/*/presentation/screens/`.
+- **File (baru):** `lib/core/router/app_router.dart` (`GoRouter` + `redirect` berbasis enum `AuthStatus { unauthenticated, unverified, authenticated }` dari `authStateProvider`, `refreshListenable`, fix V-04 agar `T-302` tidak perlu mengubah logika redirect), `lib/core/router/routes.dart` (konstanta path), `lib/core/widgets/main_shell.dart` (`StatefulShellRoute` 4 tab: Dashboard, Transaksi, Laporan, Profil), placeholder screen per rute di `features/*/presentation/screens/`.
 - **Dependency:** T-102, T-107.
 - **Acceptance criteria:**
   - Belum login + buka `/dashboard` → diarahkan ke `/login`.
@@ -249,7 +249,7 @@ flowchart LR
 ### T-110 — Rapikan metadata dan gate fase
 - **Tujuan:** menutup Fase 1.
 - **Requirement:** Audit R-13, R-14.
-- **File:** `pubspec.yaml:2` (description), hapus `test/widget_test.dart` (sudah diganti T-102), `docs/IMPLEMENTATION_STATUS.md`.
+- **File:** `pubspec.yaml:2` (description), `docs/IMPLEMENTATION_STATUS.md`. (`test/widget_test.dart` sudah diganti di T-102, fix V-01.)
 - **Dependency:** T-101 – T-109.
 - **Acceptance criteria:** gate wajib lolos. Aplikasi jalan di emulator: tanpa login tampil placeholder `/login`.
 - **Tes:** semua tes Fase 1.
@@ -360,7 +360,7 @@ flowchart LR
 ### T-302 — State sesi, guard final, pembersihan saat logout
 - **Tujuan:** state auth reaktif dan data pengguna sebelumnya tidak tersisa.
 - **Requirement:** AUTH-3 (sesi tersimpan), PRD:62, PRD:65, rules/06:8.
-- **File:** `lib/core/services/supabase_providers.dart` (ubah), `lib/core/router/app_router.dart` (ubah: user belum terverifikasi → `/verify-email`), `features/auth/presentation/providers/session_provider.dart` (baru).
+- **File:** `lib/core/services/supabase_providers.dart` (ubah: hubungkan stream Supabase nyata ke `AuthStatus`), `features/auth/presentation/providers/session_provider.dart` (baru). Logika redirect `app_router.dart` sudah ditetapkan sejak T-108 (fix V-04).
 - **Dependency:** T-301, T-108.
 - **Acceptance criteria:** setelah logout, semua provider per pengguna (diturunkan dari `currentUserIdProvider`) dibuang. Login akun B tidak menampilkan data A sedetik pun. Restart aplikasi tetap login.
 - **Tes (widget/unit):** `test/features/auth/presentation/session_provider_test.dart` (memakai `ProviderContainer`: ganti user → provider turunan dibangun ulang).
@@ -449,8 +449,11 @@ flowchart LR
 - **Commit:** `feat(categories): manage categories screen [T-402]`.
 
 ### T-403 — Verifikasi Fase 4
+- **Tujuan:** membuktikan seluruh fitur kategori (`CAT-1`–`CAT-4`) berjalan di backend dev.
+- **Requirement:** `CAT-1`–`CAT-4`, `PRD:81-82`.
+- **Dependency:** T-401, T-402.
 - **File:** `docs/qa/phase4_manual_test.md` atau `integration_test/categories_test.dart`.
-- **Acceptance criteria:** kriteria PRD:81-82 (kategori nonaktif tetap tampil di transaksi lama/laporan) **ditandai pending** sampai Fase 5–6, lalu dicek ulang di T-507/T-606.
+- **Acceptance criteria:** (1) daftar kategori terpisah pendapatan/pengeluaran dan memuat 9 kategori bawaan, (2) tambah kategori berhasil & duplikat case-insensitive ditolak, (3) ubah nama berhasil & tipe tidak bisa diubah, (4) nonaktifkan/aktifkan kembali berhasil; kriteria `PRD:82` (tampil di transaksi lama & laporan) ditandai pending sampai Fase 5–6 dan dicek ulang di T-507/T-606.
 - **Commit:** `test(categories): phase 4 acceptance evidence [T-403]`.
 
 ---
@@ -459,7 +462,7 @@ flowchart LR
 
 ### T-501 — Data layer transaksi
 - **Requirement:** TRX-1 – TRX-5, PRD:93-101.
-- **File (baru):** `features/transactions/domain/entities/transaction.dart` (+ enum `PaymentMethod`), `domain/entities/transaction_filter.dart`, `domain/repositories/transaction_repository.dart`, `data/models/transaction_model.dart`, `data/datasources/transaction_remote_datasource.dart`, `data/repositories/transaction_repository_impl.dart`.
+- **File (baru):** `features/transactions/domain/entities/transaction.dart` (+ enum `PaymentMethod`), `domain/entities/transaction_filter.dart`, `domain/repositories/transaction_repository.dart`, `data/models/transaction_model.dart`, `data/datasources/transaction_remote_datasource.dart`, `data/repositories/transaction_repository_impl.dart`, `lib/core/services/transaction_mutation_provider.dart` (sinyal mutasi bersama agar Fase 5 tidak perlu mengedit ulang kode saat Fase 6–7 ditambahkan, fix V-02).
 - **Operasi:**
   - `create(...)` hanya mengirim kolom yang di-grant (PRD:302-303). Mengembalikan baris (`select()`) untuk mendapat `id`.
   - `update(...)` hanya kolom yang di-grant.
@@ -483,7 +486,7 @@ flowchart LR
   - Mengganti tipe mengosongkan kategori.
   - Tombol simpan nonaktif selama proses (tidak bisa tercatat dua kali).
   - Error dengan `isUncertainWrite` → isian tetap ada + pesan "periksa daftar transaksi sebelum mencoba lagi" (PRD:108).
-  - Sukses → invalidasi provider daftar, dashboard, laporan.
+  - Sukses → naikkan sinyal `transactionMutationProvider` (otomatis memperbarui daftar, laporan, dan dashboard tanpa coupling terbalik, fix V-02).
 - **Tes (widget):** `transaction_form_screen_test.dart`: setiap aturan di atas. Ketuk simpan dua kali cepat = 1 panggilan repo. Timeout menjaga isian.
 - **Risiko / mitigasi:** duplikasi karena retry otomatis → **tidak ada retry otomatis** untuk penulisan (rules/07:5-6).
 - **Commit:** `feat(transactions): create and edit form [T-502]`.
@@ -501,7 +504,7 @@ flowchart LR
 - **Requirement:** TRX-4, TRX-5, PRD:110. ⟨**Durasi urungkan: BLOCKED AP-16**⟩
 - **File:** `features/transactions/presentation/screens/transaction_detail_screen.dart`, `providers/transaction_detail_provider.dart`.
 - **Dependency:** T-501, T-503.
-- **Acceptance criteria:** dialog konfirmasi hapus. Setelah soft delete → kembali ke daftar + SnackBar "Urungkan". Urungkan → `restore`. Transaksi terhapus hilang dari daftar, dashboard, dan laporan (invalidasi provider).
+- **Acceptance criteria:** dialog konfirmasi hapus. Setelah soft delete → kembali ke daftar + SnackBar "Urungkan". Urungkan → `restore`. Transaksi terhapus hilang dari daftar, dashboard, dan laporan (melalui `transactionMutationProvider`, fix V-02).
 - **Tes (widget):** `transaction_detail_screen_test.dart` (batal hapus, hapus, urungkan, gagal restore).
 - **Risiko / mitigasi:** pengguna meninggalkan halaman sebelum urungkan → di luar MVP kecuali AP-16 menentukan lain.
 - **Commit:** `feat(transactions): detail, soft delete and undo [T-504]`.
@@ -517,17 +520,16 @@ flowchart LR
   - Unggah gagal → transaksi tetap tersimpan, tombol "Unggah ulang" muncul di detail.
   - Tampilan foto memakai `createSignedUrl(path, 60)`. URL tidak dicatat di log.
   - `workshop_id` diambil dari `getMyWorkshop` (bukan input pengguna).
-- **Tes:** unit `image_validation_test.dart` (magic bytes, batas ukuran tepat 5 MB dan 5 MB + 1). Widget `receipt_picker_test.dart` (fake repo: gagal → tombol ulang).
+- **Tes:** unit `image_validation_test.dart` (magic bytes, batas ukuran tepat 5 MB dan 5 MB + 1), unit `receipt_repository_impl_test.dart` (alur ganti foto: upload baru → update path → hapus lama; soft delete tidak memanggil delete storage). Widget `receipt_picker_test.dart` (fake repo: gagal → tombol ulang).
 - **Risiko / mitigasi:** `XFile.mimeType` null di Android → pakai magic bytes. Foto yatim jika update path gagal → catat sebagai known limitation (PRD-Q09, AP-11). Izin kamera Android → `image_picker` memakai intent sistem. Verifikasi kebutuhan izin di dokumentasi package versi terkunci sebelum mengubah manifest.
 - **Commit:** `feat(transactions): receipt photo upload and viewing [T-505]`.
 
-### T-506 — Integrasi kategori nonaktif di transaksi lama
+### T-506 — Verifikasi kategori nonaktif di transaksi lama *(digabungkan ke AC T-502/T-503, fix V-05)*
 - **Requirement:** PRD:82.
-- **File:** penyesuaian `category_picker.dart` dan `transaction_tile.dart` bila perlu.
 - **Dependency:** T-502, T-503.
-- **Acceptance criteria:** kategori nonaktif tidak muncul di picker transaksi baru, tetapi namanya tetap tampil di daftar dan detail.
-- **Tes (widget):** tambahan di `transaction_form_screen_test.dart` dan `transactions_screen_test.dart`.
-- **Commit:** `feat(transactions): inactive category handling [T-506]`.
+- **Acceptance criteria:** kategori nonaktif tidak muncul di picker transaksi baru, tetapi namanya tetap tampil di daftar, detail, dan mode edit transaksi lama. (Jika sudah terverifikasi penuh di T-502/T-503, task ini dicatat sebagai verifikasi tanpa rework terpisah.)
+- **Tes (widget):** tercakup di `transaction_form_screen_test.dart` dan `transactions_screen_test.dart`.
+- **Commit:** (digabung dengan T-502/T-503 atau `test(transactions): inactive category coverage [T-506]`).
 
 ### T-507 — Verifikasi Fase 5
 - **File:** `integration_test/transactions_test.dart` ⟨AP-17⟩ atau `docs/qa/phase5_manual_test.md`. Tambahan tes storage lintas-bengkel jika belum tercakup T-205.
@@ -540,7 +542,7 @@ flowchart LR
 
 ### T-601 — Data layer laporan
 - **Requirement:** RPT-2, RPT-3, RPT-4/5 (semua transaksi pada periode), PRD:136.
-- **File (baru):** `features/reports/domain/entities/report_summary.dart`, `category_total.dart`, `domain/repositories/report_repository.dart`, `data/datasources/report_remote_datasource.dart` (RPC `get_summary`, `get_category_totals`, `fetchAllTransactions(start, end)` dengan loop halaman 1.000 sampai habis), `data/repositories/report_repository_impl.dart`.
+- **File (baru):** `features/reports/domain/entities/report_summary.dart`, `category_total.dart`, `monthly_total.dart`, `domain/repositories/report_repository.dart`, `data/datasources/report_remote_datasource.dart` (RPC `get_summary`, `get_category_totals`, `get_monthly_totals` sejak awal [fix V-03], `fetchAllTransactions(start, end)` dengan loop halaman 1.000 sampai habis), `data/repositories/report_repository_impl.dart`.
 - **Dependency:** Fase 5.
 - **Acceptance criteria:** laba = pendapatan − pengeluaran, dihitung dari hasil RPC (tidak dijumlah ulang di widget). Ekspor tidak terpotong oleh batas baris PostgREST (default `max_rows` diverifikasi di pengaturan project).
 - **Tes (unit):** `report_summary_test.dart` (laba positif, nol, negatif = rugi), `report_repository_impl_test.dart` (fake datasource paging: 0, 1, 1.000, 2.500 baris).
@@ -593,9 +595,9 @@ flowchart LR
 - **Requirement:** DSH-1 – DSH-3, PRD:121-122. ⟨DSH-2 "6 bulan terakhir" termasuk bulan berjalan? **AP-21**. Usulan: ya, 5 bulan lalu + bulan ini⟩
 - **File (baru):** `features/dashboard/presentation/providers/dashboard_providers.dart` (memakai `ReportRepository.getSummary` bulan ini, RPC `get_monthly_totals`, dan `TransactionRepository.fetchPage(limit 5)`).
 - **Dependency:** T-601, T-501.
-- **Acceptance criteria:** bulan tanpa transaksi = Rp0 (dari RPC). Provider di-invalidasi oleh mutasi transaksi (T-502/T-504).
-- **Tes (unit):** `dashboard_providers_test.dart` (fake repo, invalidasi setelah mutasi, 6 bulan dengan bulan kosong).
-- **Risiko / mitigasi:** perlu menambah `getMonthlyTotals` ke `ReportRepository` (T-601 diperluas, tanpa perubahan DB).
+- **Acceptance criteria:** bulan tanpa transaksi = Rp0 (dari RPC `get_monthly_totals` yang sudah tersedia di `ReportRepository` sejak T-601, fix V-03). Provider otomatis diperbarui saat `transactionMutationProvider` berubah (fix V-02).
+- **Tes (unit):** `dashboard_providers_test.dart` (fake repo, pembaruan setelah mutasi, 6 bulan dengan bulan kosong).
+- **Risiko / mitigasi:** kontrak `ReportRepository` tidak perlu diubah lagi di Fase 7 karena `getMonthlyTotals` sudah ada di T-601.
 - **Commit:** `feat(dashboard): dashboard data providers [T-701]`.
 
 ### T-702 — Halaman dashboard (`/dashboard`)
@@ -636,13 +638,13 @@ Tes Fase 8 umumnya manual atau berbasis perangkat. Risiko utama: kehilangan keys
 
 | ID | Keputusan | Usulan agent | Memblokir |
 |---|---|---|---|
-| AP-01 | Git: hubungkan ke `tegars5/sparetrack` atau `git init` | Hubungkan jika repo itu memang milik proyek ini | **T-001 → semua** |
-| AP-02 | Setujui dependency (Riverpod, go_router, supabase_flutter, fl_chart, intl, image_picker, csv, pdf, printing, file_picker) | Setujui semua. `file_picker` dipakai untuk simpan ekspor (T-605) | **Fase 1** |
-| AP-03 | Ganti rujukan `Rules.md` di PRD:6 | Ganti ke `CLAUDE.md` + `.claude/rules/` | T-002 |
-| AP-04 | Struktur folder. Profil di `auth`. Use case dilewati | Ya untuk ketiganya | Fase 1 |
-| AP-05 | Project `sparetrack` = environment dev | Ya. Prod dibuat terpisah sebelum rilis | T-203 |
-| AP-06 | Mekanisme config | `--dart-define-from-file` | T-101 |
-| AP-07 | Supabase CLI + Docker, atau MCP saja | CLI untuk file migrasi. Apply lewat CLI atau MCP. Stack lokal opsional | T-201 |
+| AP-01 | Git: hubungkan ke `tegars5/sparetrack` | **Disetujui (D-008, 2027-01-01)** — selesai di `T-001` (`769ce1b`) | — |
+| AP-02 | Setujui seluruh dependency di `pubspec.yaml` | **Disetujui (D-009, 2027-01-01)** | — |
+| AP-03 | Ganti rujukan `Rules.md` di PRD:6 | **Disetujui (D-010, 2027-01-01)** | — |
+| AP-04 | Struktur folder, profil di `auth`, use case dilewati | **Disetujui (D-011, 2027-01-01)** | — |
+| AP-05 | Project `sparetrack` = environment dev | **Disetujui (D-012, 2027-01-01)** | — |
+| AP-06 | Mekanisme config `--dart-define-from-file` | **Disetujui (D-013, 2027-01-01)** | — |
+| AP-07 | Migrasi di `supabase/migrations/` | **Disetujui (D-014, 2027-01-01)** | — |
 | AP-08 | Trigger signup sebelum verifikasi (S-1) | Terima untuk MVP | T-203 |
 | AP-09 | Kategori aktif dan tanggal hanya divalidasi di app (S-2) | Ikuti PRD (app-only) | T-502 |
 | AP-10 | Folder platform non-Android | Biarkan | — |
@@ -653,19 +655,21 @@ Tes Fase 8 umumnya manual atau berbasis perangkat. Risiko utama: kehilangan keys
 
 | ID | Keputusan | Opsi | Usulan agent | Memblokir |
 |---|---|---|---|---|
-| AP-13 | Tambah `flutter_localizations` (SDK Flutter, bukan pub.dev) | Tambah / tidak | Tambah, agar date picker berbahasa Indonesia | T-104 |
+| AP-13 | Tambah `flutter_localizations` (SDK Flutter, bukan pub.dev) | Tambah / tidak | **Disetujui (D-015, 2027-01-01)** | — |
 | AP-14 | Mekanisme simpan/bagikan ekspor | `file_picker.saveFile` / `printing` / tambah `share_plus` | `file_picker.saveFile` (CSV+PDF) + `Printing.sharePdf`. Tanpa dependency baru | T-605 |
 | AP-15 | Paginasi transaksi | Keyset / offset (`range`) | Keyset (stabil saat data baru masuk, cocok dengan index PRD) | T-501 |
 | AP-16 | Durasi tombol "Urungkan" (PRD-Q04) | 4 detik / 5 detik / 10 detik. Hanya di sesi berjalan | 5 detik, hanya di sesi berjalan | T-504 |
 | AP-17 | Strategi tes backend (OQ-09). Tambah `integration_test` (SDK) | pgTAP + stack lokal / SQL dalam transaksi rollback di project dev / branch Supabase (berbayar?) | SQL rollback di project dev + `integration_test` untuk alur aplikasi | T-205, T-308, T-507 |
 | AP-18 | CI (OQ-06) | GitHub Actions / tidak ada dulu | Tunda sampai Git aktif. Usulkan setelah Fase 1 | — |
-| AP-19 | Tanpa code generation | Tanpa / pakai `riverpod_generator`/`freezed` | Tanpa (tidak ada dependency baru) | Fase 1 |
+| AP-19 | Tanpa code generation | Tanpa / pakai `riverpod_generator`/`freezed` | **Disetujui (D-016, 2027-01-01)** | — |
 | AP-20 | Kompresi foto nota | Tanpa / `imageQuality: 80, maxWidth: 1600` | Kompres agar hampir selalu < 5 MB | T-505 |
 | AP-21 | DSH-2 termasuk bulan berjalan | Ya / tidak | Ya (6 bulan = bulan ini + 5 bulan lalu) | T-701 |
 | AP-22 | Semantik pencarian catatan | Mengandung, tidak peka huruf besar/kecil / awalan | Mengandung, tidak peka huruf besar/kecil | T-501 |
 | AP-23 | Login dengan email belum terverifikasi | Arahkan ke `/verify-email` + kirim ulang OTP / pesan generik saja | Arahkan ke verifikasi (hanya terjadi jika password benar, jadi kebocoran informasinya minimal) | T-305 |
 | AP-24 | Nilai application ID rilis | contoh `id.<domain>.sparetrack` | Ditentukan pemilik | T-801 |
 | AP-25 | Minimum Android SDK (OQ-05) | Default Flutter / nilai tertentu | Default Flutter. Tetapkan sebelum Fase 8 | T-801 |
+| OQ-07 | Logging / crash monitoring provider | Debug logger lokal / layanan pihak ketiga | **Disetujui (D-017, 2027-01-01)**: debug logger lokal saja di MVP | — |
+| OQ-11 | Penyedia SMTP sendiri untuk Supabase Auth (T-804, bisa berbayar) | Resend / Postmark / Brevo / SMTP lain | Ditentukan pemilik sebelum Fase 8 | T-804 |
 
 > [!WARNING]
 > **Keputusan minimal untuk memulai T-001:** AP-01. **Untuk memulai Fase 1:** AP-02, AP-04, AP-06, AP-19 (dan AP-13 untuk T-104).
