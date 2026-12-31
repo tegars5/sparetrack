@@ -54,7 +54,9 @@
   <p>Jika Anda tidak meminta reset password, abaikan email ini.</p>
   ```
 
-- **Catat nilai OTP untuk `PRD-Q01`:** Saat memeriksa halaman `Authentication` → `Sign In / Providers` → `Email`, catat panjang OTP (default Supabase biasanya 6 digit) dan masa berlaku OTP (*Email OTP Expiration*, default biasanya 3600 detik / 1 jam) agar terdokumentasi sebelum Fase 3 (`T-304`).
+- **Catatan nilai aktual (dikonfirmasi pemilik, 2027-01-01, acuan `PRD-Q01` & Fase 3 `T-304`):**
+  - **OTP Length:** **`8` digit**
+  - **Email OTP Expiration:** **`3600` detik (1 jam)**
 
 ---
 
@@ -108,16 +110,21 @@ Simpan bukti verifikasi secara lokal (atau laporkan hasil konfirmasi per item di
 
 ---
 
-## 7. Kriteria Penerimaan `T-204`
+## 7. Status Konfirmasi & Kriteria Penerimaan `T-204`
 
-`T-204` dinyatakan selesai apabila seluruh butir berikut telah dikonfirmasi oleh pemilik project:
+### 7.1 Konfigurasi Dashboard — Dikonfirmasi Pemilik (`2027-01-01`)
 
-| # | Kriteria Penerimaan | Status | Catatan Pemilik |
+| # | Kriteria Penerimaan | Status | Nilai Aktual (Konfirmasi Pemilik) |
 |---|---|---|---|
-| 1 | `Confirm email` terkonfirmasi `ON` di project dev `zyfaedunwiwrlszwezdg` | `[ ]` Pending konfirmasi pemilik | — |
-| 2 | `Minimum password length` terkonfirmasi `8` karakter | `[ ]` Pending konfirmasi pemilik | — |
-| 3 | Template `Confirm signup` menampilkan `{{ .Token }}` | `[ ]` Pending konfirmasi pemilik | — |
-| 4 | Template `Reset password` menampilkan `{{ .Token }}` | `[ ]` Pending konfirmasi pemilik | — |
-| 5 | Rate limit Auth terkonfirmasi aktif | `[ ]` Pending konfirmasi pemilik | — |
-| 6 | Provider di luar MVP (Google, Phone, Anonymous) berstatus `OFF` | `[ ]` Pending konfirmasi pemilik | — |
-| 7 | Panjang & masa berlaku OTP dicatat untuk acuan Fase 3 (`PRD-Q01`) | `[ ]` Pending konfirmasi pemilik | — |
+| 1 | Email Provider aktif & `Confirm email` = `ON` pada project dev `zyfaedunwiwrlszwezdg` | `[x]` Dikonfirmasi pemilik | Email Provider: `ON`, Confirm Email: `ON` |
+| 2 | `Minimum password length` = `8` karakter | `[x]` Dikonfirmasi pemilik | `8` karakter |
+| 3 | Template `Confirm signup` menampilkan `{{ .Token }}` | `[x]` Dikonfirmasi pemilik | Menggunakan `{{ .Token }}` |
+| 4 | Template `Reset password` menampilkan `{{ .Token }}` | `[x]` Dikonfirmasi pemilik | Menggunakan `{{ .Token }}` |
+| 5 | Rate limit Auth aktif | `[x]` Dikonfirmasi pemilik | Aktif |
+| 6 | Provider di luar MVP (Google, Phone, Anonymous) berstatus `OFF` | `[x]` Dikonfirmasi pemilik | `OFF` |
+| 7 | Panjang & masa berlaku OTP dicatat untuk acuan Fase 3 (`PRD-Q01`) | `[x]` Dikonfirmasi pemilik | OTP Length: **`8` digit**, Expiration: **`3600` detik (1 jam)** |
+
+### 7.2 Verifikasi Runtime yang Belum Dijalankan (Dipisahkan dari Konfirmasi Konfigurasi)
+
+- **Uji pengiriman email OTP nyata (signup & reset password):** **Belum dijalankan (`NOT VERIFIED`)** — belum ada akun uji yang dibuat di `auth.users`. Pengujian pengiriman & verifikasi OTP end-to-end akan dijalankan pada Fase 3 (`T-304`, `T-306`, `T-308`).
+- **Bukti screenshot Dashboard / email OTP:** Tidak disimpan di repository Git (sesuai kebijakan keamanan §6).

@@ -40,7 +40,7 @@ The SQL schema embedded in `PRD.md` is the current product baseline and must be 
 | 1 | `supabase/migrations/20270101013000_initial_schema.sql` | `20261231191635` | `initial_schema` | **Applied & catalog-verified** (`T-203`) |
 | 2 | `supabase/migrations/20270101014000_defer_workshop_creation_until_email_verified.sql` | `20261231191804` | `defer_workshop_creation_until_email_verified` | **Applied & catalog-verified** (`T-203`, D-018) |
 
-See `docs/T203_MIGRATION_EXECUTION_REPORT.md` for full catalog and advisor verification evidence. Runtime RLS/security tests (`T-205`) and Auth Dashboard setup (`T-204`) remain pending.
+See `docs/T203_MIGRATION_EXECUTION_REPORT.md` for full catalog and advisor verification evidence. Runtime RLS/security tests (`T-205`) remain pending (Auth Dashboard setup checklist is tracked separately in `docs/SUPABASE_SETUP.md`).
 
 ## Required database verification
 
