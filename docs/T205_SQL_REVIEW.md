@@ -69,7 +69,7 @@
 | `TC-11` | Soft delete & undo oleh pemilik (`row_count` & `deleted_at`) | **PASS** | **NOT VERIFIED** |
 | `TC-12` | 3 RPC laporan (RLS, eksklusi soft-delete, 4 kolom kategori, 3 bulan lengkap) | **PASS** | **NOT VERIFIED** |
 | `TC-13` | `CHECK` constraint `receipt_path` (`23514`) | **PASS** | **NOT VERIFIED** |
-| `TC-14` | Policy RLS `storage.objects` (`SELECT`, `INSERT`, `DELETE` lintas-bengkel) | **PASS** | **NOT VERIFIED** |
+| `TC-14` | Policy RLS `storage.objects` (`SELECT`, `INSERT` lintas-bengkel; `DELETE` dipindahkan ke Storage HTTP API Fase 5 `T-505`/`T-507` sesuai Opsi B) | **PASS** | **NOT VERIFIED** |
 
 ---
 
@@ -77,4 +77,4 @@
 
 1. **Eksekusi runtime PostgreSQL 17 pada Supabase dev (`zyfaedunwiwrlszwezdg`):** Seluruh `TC-01`–`TC-14` belum dijalankan.
 2. **Constraint internal `auth.users` & `storage.objects` pada Supabase PG 17:** Apakah `INSERT` sintetis ke `auth.users` dan `storage.objects` membutuhkan kolom tambahan pada versi GoTrue/Storage saat ini baru dapat dibuktikan saat eksekusi.
-3. **Lapisan HTTP Supabase Auth & Storage API:** Pengiriman email OTP 8 digit, masa berlaku 3600 detik, rate limit, validasi MIME/5 MB di Storage API, dan masa berlaku signed URL 60 detik diuji terpisah pada Fase 3 (`T-308`) dan Fase 5 (`T-507`).
+3. **Lapisan HTTP Supabase Auth & Storage API:** Pengiriman email OTP 8 digit, masa berlaku 3600 detik, rate limit (Fase 3 `T-308`), serta validasi MIME/5 MB, signed URL 60 detik, dan pengujian `DELETE` receipt via Storage HTTP API sesuai Opsi B (Fase 5 `T-505`/`T-507`).

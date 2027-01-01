@@ -629,7 +629,10 @@ begin
   end if;
   raise notice 'PASS [TC-13]: receipt_path CHECK enforced workshop/transaction prefix.';
 
-  -- TC-14: Storage RLS policies pada storage.objects (level SQL PostgreSQL saja)
+  -- TC-14: Storage RLS policies pada storage.objects — SELECT & INSERT (level SQL PostgreSQL)
+  -- Opsi B (keputusan pemilik): DELETE langsung pada storage.objects diblokir oleh trigger
+  -- bawaan Supabase protect_objects_delete; pengujian DELETE Storage dipindahkan ke uji
+  -- Storage HTTP API pada Fase 5 (T-505/T-507). Baris metadata uji dibersihkan oleh ROLLBACK.
   v_obj_a := v_workshop_a::text || '/' || v_trx_a1::text || '/1700000000.jpg';
   v_obj_b := v_workshop_b::text || '/' || v_trx_b1::text || '/nota_b.jpg';
 
@@ -660,19 +663,7 @@ begin
     raise exception 'FAIL [TC-14]: User A inserted storage object into Workshop B folder';
   end if;
 
-  delete from storage.objects where bucket_id = 'receipts' and name = v_obj_b;
-  get diagnostics v_rows = row_count;
-  if v_rows <> 0 then
-    raise exception 'FAIL [TC-14]: User A deleted Workshop B receipt object';
-  end if;
-
-  delete from storage.objects where bucket_id = 'receipts' and name = v_obj_a;
-  get diagnostics v_rows = row_count;
-  if v_rows <> 1 then
-    raise exception 'FAIL [TC-14]: User A could not delete own receipt object';
-  end if;
-
-  raise notice 'PASS [TC-14]: Storage RLS policies (SELECT/INSERT/DELETE) enforced workshop isolation.';
+  raise notice 'PASS [TC-14]: Storage RLS policies (SELECT/INSERT) enforced workshop isolation (DELETE deferred to Fase 5 Storage HTTP API).';
   raise notice 'ALL 14 DATABASE SECURITY & RLS TESTS PASSED — EXECUTING ROLLBACK.';
 end
 $$;

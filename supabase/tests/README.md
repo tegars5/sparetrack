@@ -26,7 +26,7 @@ Direktori ini berisi skrip pengujian keamanan PostgreSQL untuk SpareTrack berdas
 | `TC-11` | Soft delete (`deleted_at = now()`) dan undo (`deleted_at = NULL`) oleh pemilik dengan verifikasi `row_count` dan nilai kolom. |
 | `TC-12` | Seluruh 3 RPC laporan (`get_summary`, `get_category_totals`, `get_monthly_totals`) tunduk RLS, mengecualikan soft-delete, memverifikasi kolom hasil, dan mengembalikan `0` untuk setiap bulan kosong pada rentang 3 bulan (`2026-10`–`2026-12`). |
 | `TC-13` | `CHECK` constraint `receipt_path` mewajibkan prefix `{workshop_id}/{transaction_id}/` (`23514`). |
-| `TC-14` | Policy RLS `storage.objects` (`SELECT`, `INSERT`, `DELETE`) pada bucket `receipts` mengisolasi folder bengkel A vs bengkel B (**level PostgreSQL saja**). |
+| `TC-14` | Policy RLS `storage.objects` (`SELECT`, `INSERT`) pada bucket `receipts` mengisolasi folder bengkel A vs bengkel B (**level PostgreSQL saja**; `DELETE` dipindahkan ke uji Storage HTTP API Fase 5 sesuai Opsi B). |
 
 ## Keamanan Eksekusi
 
@@ -40,5 +40,14 @@ Direktori ini berisi skrip pengujian keamanan PostgreSQL untuk SpareTrack berdas
 Status saat ini: **BELUM dijalankan pada PostgreSQL runtime (`NOT VERIFIED`)**. Bahkan setelah dieksekusi dan lulus di PostgreSQL, skrip ini **tidak membuktikan** lapisan berikut:
 
 1. **Supabase Auth HTTP API (GoTrue):** `rls_test.sql` menyimulasikan `auth.users` via SQL langsung, bukan endpoint `signUp()`, `verifyOTP()`, penolakan login unverified, pengiriman email OTP 8 digit (`{{ .Token }}`), masa berlaku 3600 detik, maupun rate limit Auth. Wajib dibuktikan pada **Fase 3 (`T-304`, `T-306`, `T-308`)**.
-2. **Supabase Storage HTTP API:** `TC-14` hanya menguji policy RLS `storage.objects` di PostgreSQL, bukan validasi MIME/batas 5 MB di Storage API maupun masa berlaku signed URL 60 detik. Wajib dibuktikan pada **Fase 5 (`T-505`, `T-507`)**.
+2. **Supabase Storage HTTP API (Fase 5 — `T-505` / `T-507`, BELUM dijalankan):** `TC-14` hanya menguji policy RLS `SELECT` dan `INSERT` `storage.objects` di level SQL PostgreSQL (sesuai keputusan Opsi B, `DELETE` langsung pada `storage.objects` tidak digunakan agar proteksi bawaan Supabase `protect_objects_delete` tetap utuh). Pengujian Storage HTTP API pada Fase 5 wajib memverifikasi:
+   - Validasi MIME (`image/jpeg`, `image/png`, `image/webp`), batas ukuran 5 MB, dan masa berlaku signed URL maksimal 60 detik.
+   - **Penghapusan receipt (`DELETE` via Storage HTTP API):**
+     1. User yang memiliki izin `DELETE` dapat menghapus receipt miliknya sendiri.
+     2. User yang tidak memiliki izin `DELETE` (termasuk `anon` / unverified) harus ditolak.
+     3. User tidak boleh menghapus receipt milik workshop lain.
+     4. Setelah penghapusan berhasil, objek benar-benar tidak dapat diakses lagi.
+     5. Respons HTTP dan error handling diverifikasi secara eksplisit.
+     6. Seluruh pengujian menggunakan data dan objek sintetis khusus testing.
+     7. Tidak menggunakan receipt atau file pengguna nyata.
 3. **Alur klien Flutter:** Pembersihan state saat logout, pencegahan double submit, dan penanganan koneksi terputus tetap wajib dibuktikan oleh tes aplikasi.
