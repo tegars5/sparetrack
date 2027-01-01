@@ -23,9 +23,19 @@
 
 ---
 
-## 2. Hasil Pemeriksaan Statis (Skrip Verifikasi Python — Tanpa Koneksi DB)
+## 2. Hasil Pemeriksaan Sintaks & Statis (Parser PostgreSQL 18.7 Lokal + Skrip Python — Tanpa Koneksi Supabase)
 
-> Catatan: Pemeriksaan ini adalah **analisis statis/struktural**, **bukan** eksekusi PostgreSQL runtime.
+> Catatan: Seluruh pemeriksaan di bawah berjalan 100% lokal (terisolasi dari Supabase dev) dan merupakan **validasi sintaks/statis**, **bukan** bukti eksekusi runtime terhadap Supabase dev.
+
+### 2.1 Validasi Parser PostgreSQL 18.7 Lokal (Asli)
+- **Mesin:** `PostgreSQL stand-alone backend 18.7` (`postgres.exe --single` pada cluster sementara terisolasi di folder scratch, lalu langsung dihapus; `SET check_function_bodies = on`).
+- **Objek yang dikompilasi oleh `gram.y` & `pl_gram.y`:** Seluruh 5 blok `DO $$` (dikompilasi sebagai `pg_temp.validate_do_block_1..5()` tanpa eksekusi body) + seluruh statement SQL top-level (`BEGIN;`, `SELECT set_config(...)`, `SET LOCAL ROLE`, `RESET ROLE`, `ROLLBACK;`) — total `32` command.
+- **Hasil:** **`TOTAL_ERRORS = 0`** (`PASS` validasi sintaks SQL & PL/pgSQL PostgreSQL 18.7).
+- **Identitas artefak terverifikasi terhadap commit `9590a27` (SHA-256 identik byte-for-byte):**
+  - `supabase/tests/rls_test.sql`: `14a7f1d22825679a1d60d4d00a6b61a483c4209afeed656a2e906d75d44576c3`
+  - `supabase/tests/README.md`: `099e7856334c10a63b31d7e7e7215b034e5bb39a81cbb071ee846261654c34c6`
+
+### 2.2 Pemeriksaan Struktural Python (Offline)
 
 | Pemeriksaan | Hasil |
 |---|---|
