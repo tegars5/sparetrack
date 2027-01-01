@@ -40,7 +40,7 @@ The SQL schema embedded in `PRD.md` is the current product baseline and must be 
 | 1 | `supabase/migrations/20270101013000_initial_schema.sql` | `20261231191635` | `initial_schema` | **Applied & catalog-verified** (`T-203`) |
 | 2 | `supabase/migrations/20270101014000_defer_workshop_creation_until_email_verified.sql` | `20261231191804` | `defer_workshop_creation_until_email_verified` | **Applied & catalog-verified** (`T-203`, D-018) |
 
-See `docs/T203_MIGRATION_EXECUTION_REPORT.md` for full catalog and advisor verification evidence. Runtime RLS/security tests (`T-205`) remain pending (Auth Dashboard setup checklist is tracked separately in `docs/SUPABASE_SETUP.md`).
+See `docs/T203_MIGRATION_EXECUTION_REPORT.md` for initial catalog verification evidence. Runtime RLS/security verification (`T-205`, `supabase/tests/rls_test.sql`, `TC-01`–`TC-14` Option B) passed on `zyfaedunwiwrlszwezdg` (PostgreSQL 17.12) in an atomic `BEGIN; ... ROLLBACK;` transaction with 0 residual synthetic rows, and final `T-206` Security and Performance Advisors returned `0` security lints and `0` performance lints. Auth Dashboard setup is tracked in `docs/SUPABASE_SETUP.md`; live Auth OTP HTTP tests and Storage HTTP API tests (including receipt `DELETE` and signed URL expiry) remain tracked in Phase 3 (`T-304`/`T-306`/`T-308`) and Phase 5 (`T-505`/`T-507`).
 
 ## Required database verification
 

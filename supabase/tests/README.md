@@ -37,7 +37,7 @@ Direktori ini berisi skrip pengujian keamanan PostgreSQL untuk SpareTrack berdas
 
 ## Batasan Pengujian SQL & Kebutuhan Uji Integrasi Terpisah
 
-Status saat ini: **BELUM dijalankan pada PostgreSQL runtime (`NOT VERIFIED`)**. Bahkan setelah dieksekusi dan lulus di PostgreSQL, skrip ini **tidak membuktikan** lapisan berikut:
+Status saat ini: **PASS pada runtime PostgreSQL 17.12 (`zyfaedunwiwrlszwezdg`, `2027-01-02`)** — seluruh 14 skenario (`TC-01`–`TC-14`, Opsi B) lulus tanpa error dalam transaksi atomik `BEGIN; ... ROLLBACK;` dengan preflight dan postflight terverifikasi 0 baris data sintetis. Meskipun telah lulus di level SQL PostgreSQL, skrip ini **tidak membuktikan** lapisan berikut:
 
 1. **Supabase Auth HTTP API (GoTrue):** `rls_test.sql` menyimulasikan `auth.users` via SQL langsung, bukan endpoint `signUp()`, `verifyOTP()`, penolakan login unverified, pengiriman email OTP 8 digit (`{{ .Token }}`), masa berlaku 3600 detik, maupun rate limit Auth. Wajib dibuktikan pada **Fase 3 (`T-304`, `T-306`, `T-308`)**.
 2. **Supabase Storage HTTP API (Fase 5 — `T-505` / `T-507`, BELUM dijalankan):** `TC-14` hanya menguji policy RLS `SELECT` dan `INSERT` `storage.objects` di level SQL PostgreSQL (sesuai keputusan Opsi B, `DELETE` langsung pada `storage.objects` tidak digunakan agar proteksi bawaan Supabase `protect_objects_delete` tetap utuh). Pengujian Storage HTTP API pada Fase 5 wajib memverifikasi:
