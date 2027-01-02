@@ -41,6 +41,10 @@ final class StorageFailure extends Failure {
   const StorageFailure(super.message);
 }
 
+final class NotFoundFailure extends Failure {
+  const NotFoundFailure(super.message);
+}
+
 final class UnknownFailure extends Failure {
   const UnknownFailure(super.message, {super.isUncertainWrite = false});
 }

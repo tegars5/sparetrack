@@ -12,6 +12,7 @@ Failure mapError(
   Object error, {
   bool isWriteOperation = false,
   bool isLogin = false,
+  bool isOtpVerification = false,
 }) {
   if (error is Failure) return error;
 
@@ -33,6 +34,27 @@ Failure mapError(
     );
   }
 
+  if (error is AuthRetryableFetchException) {
+    return NetworkFailure(
+      isWriteOperation
+          ? 'Tidak dapat terhubung ke server saat menyimpan. Periksa koneksi internet Anda lalu coba lagi.'
+          : 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.',
+      isUncertainWrite: isWriteOperation,
+    );
+  }
+
+  if (error is AuthSessionMissingException) {
+    return const AuthFailure(
+      'Sesi Anda telah berakhir. Silakan login kembali.',
+    );
+  }
+
+  if (error is AuthWeakPasswordException) {
+    return const ValidationFailure(
+      'Password tidak memenuhi persyaratan keamanan. Gunakan minimal 8 karakter.',
+    );
+  }
+
   if (error is AuthException) {
     if (isLogin) {
       if (_isNetworkLikeStatus(error.statusCode)) {
@@ -43,20 +65,39 @@ Failure mapError(
       return const AuthFailure(kGenericLoginErrorMessage);
     }
 
+    if (_isNetworkLikeStatus(error.statusCode)) {
+      return NetworkFailure(
+        'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.',
+        isUncertainWrite: isWriteOperation,
+      );
+    }
+
     final status = error.statusCode;
-    if (status == '429') {
+    final code = error.code;
+
+    if (status == '429' || code == 'over_email_send_rate_limit') {
       return const AuthFailure(
         'Terlalu banyak percobaan. Silakan tunggu beberapa saat lalu coba lagi.',
+      );
+    }
+    if (code == 'otp_expired') {
+      return const AuthFailure(
+        'Kode verifikasi sudah kedaluwarsa. Minta kode baru lalu coba lagi.',
+      );
+    }
+    if (isOtpVerification && (status == '400' || status == '403')) {
+      return const AuthFailure(
+        'Kode verifikasi tidak valid atau sudah kedaluwarsa. Periksa kembali kode Anda.',
+      );
+    }
+    if (code == 'same_password') {
+      return const ValidationFailure(
+        'Password baru harus berbeda dari password sebelumnya.',
       );
     }
     if (status == '401' || status == '403') {
       return const AuthFailure(
         'Sesi Anda telah berakhir. Silakan login kembali.',
-      );
-    }
-    if (error.code == 'otp_expired') {
-      return const AuthFailure(
-        'Kode verifikasi sudah kedaluwarsa. Minta kode baru lalu coba lagi.',
       );
     }
     return const AuthFailure(
